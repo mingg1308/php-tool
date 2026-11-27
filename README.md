@@ -152,6 +152,17 @@ python -m unittest discover -s php_deserial_sast\tests -v
 php-deserial-sast verify-rules
 ```
 
+## Phát hành phiên bản
+
+GitHub Actions tự kiểm tra, đóng gói và tạo GitHub Release khi đẩy một tag phiên bản. Trước khi phát hành, cập nhật `project.version` trong `pyproject.toml` để trùng với tag, ví dụ `1.0.1`, sau đó chạy:
+
+```powershell
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Workflow chỉ tạo release nếu kiểm thử, kiểm tra luật, smoke test cài wheel và đối chiếu phiên bản đều thành công. File wheel và source distribution được đính kèm vào GitHub Release. Có thể chạy thủ công workflow trong tab **Actions** để kiểm tra build; chế độ này chạy kiểm tra và smoke test nhưng không phát hành.
+
 ## Cấu trúc mã nguồn
 
 ```text

@@ -1,0 +1,65 @@
+name: Build and release
+
+"on":
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Verify tag matches package version
+        if: github.event_name == 'push'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python -c "import os, tomllib; version = tomllib.load(open('pyproject.toml', 'rb'))['project']['version']; tag = os.environ['RELEASE_TAG'].removeprefix('v'); print(f'Tag version: {tag}; package version: {version}'); assert tag == version, 'Release tag must match project.version in pyproject.toml'"
+
+      - name: Install project and build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install build
+
+      - name: Verify YAML rules
+        run: python -m php_deserial_sast.cli verify-rules
+
+      - name: Run regression tests
+        run: python -m unittest discover -s php_deserial_sast/tests -v
+
+      - name: Compile Python sources
+        run: python -m compileall -q php_deserial_sast
+
+      - name: Verify CLI
+        run: python -m php_deserial_sast.cli --version
+
+      - name: Build wheel and source distribution
+        run: python -m build --sdist --wheel
+
+      - name: Smoke-test built wheel
+        run: |
+          python -m venv .release-venv
+          .release-venv/bin/python -m pip install dist/*.whl
+          .release-venv/bin/php-deserial-sast --version
+          .release-venv/bin/php-deserial-sast verify-rules
+
+      - name: Publish GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
