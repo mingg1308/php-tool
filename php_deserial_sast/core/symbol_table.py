@@ -162,7 +162,8 @@ class ProjectSymbolTable:
                 return use_map[name]
             parts = name.split("\\")
             if parts[0] in use_map:
-                return f"{use_map[parts[0]]}\\{'\\'.join(parts[1:])}"
+                qualified_suffix = "\\".join(parts[1:])
+                return f"{use_map[parts[0]]}\\{qualified_suffix}"
 
         # 2. Check current namespace
         if current_namespace:

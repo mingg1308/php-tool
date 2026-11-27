@@ -33,6 +33,9 @@ def build_verification_prompt(
     code_slice: str,
     chain_details: str = ""
 ) -> str:
+    chain_section = (
+        f"Additional POP Chain Details:\n{chain_details}\n" if chain_details else ""
+    )
     return f"""Please analyze the following potential PHP Insecure Deserialization vulnerability:
 
 Vulnerability Title: {vuln_title}
@@ -43,7 +46,7 @@ Code Context & Slice:
 {code_slice}
 ----------------------------------------
 
-{f"Additional POP Chain Details:\n{chain_details}\n" if chain_details else ""}
+{chain_section}
 
 Judge the candidate:
 1. Source and reachability: trace the actual caller and argument to the sink. Distinguish observed request input from library-parameter assumptions. Check whether the path is production code and reachable.
