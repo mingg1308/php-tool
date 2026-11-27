@@ -2,6 +2,7 @@ name: Build and release
 
 "on":
   push:
+    branches: [main, master]
     tags:
       - "v*.*.*"
   workflow_dispatch:
@@ -24,7 +25,7 @@ jobs:
           cache: pip
 
       - name: Verify tag matches package version
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -59,7 +60,7 @@ jobs:
           .release-venv/bin/php-deserial-sast verify-rules
 
       - name: Publish GitHub Release
-        if: github.event_name == 'push'
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" dist/* --title "$GITHUB_REF_NAME" --generate-notes --verify-tag

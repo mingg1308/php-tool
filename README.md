@@ -161,7 +161,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-Workflow chỉ tạo release nếu kiểm thử, kiểm tra luật, smoke test cài wheel và đối chiếu phiên bản đều thành công. File wheel và source distribution được đính kèm vào GitHub Release. Có thể chạy thủ công workflow trong tab **Actions** để kiểm tra build; chế độ này chạy kiểm tra và smoke test nhưng không phát hành.
+Workflow chỉ tạo release nếu kiểm thử, kiểm tra luật, smoke test cài wheel và đối chiếu phiên bản đều thành công. File wheel và source distribution được đính kèm vào GitHub Release. Push lên nhánh hoặc chạy thủ công workflow chỉ kiểm tra và build, không phát hành.
 
 ## Cấu trúc mã nguồn
 
